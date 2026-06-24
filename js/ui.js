@@ -19,6 +19,11 @@
     prevButton: byId('prev-button'),
     nextButton: byId('next-button'),
     resetButton: byId('reset-button'),
+    incorrectReviewButton: byId('incorrect-review-button'),
+    reviewSessionCard: byId('review-session-card'),
+    reviewSessionTitle: byId('review-session-title'),
+    reviewSessionSummary: byId('review-session-summary'),
+    exitReviewButton: byId('exit-review-button'),
     submitButton: byId('submit-button'),
     examResults: byId('exam-results'),
     resultsContent: byId('results-content'),
@@ -37,12 +42,16 @@
     element.classList.toggle('hidden', hidden);
   }
 
-  function renderStats(stats) {
+  function renderStats(stats, options = {}) {
     elements.stats.total.textContent = stats.total;
     elements.stats.answered.textContent = stats.answered;
     elements.stats.correct.textContent = stats.correct;
     elements.stats.incorrect.textContent = stats.incorrect;
     elements.stats.accuracy.textContent = `${stats.accuracy}%`;
+    elements.incorrectReviewButton.disabled = !options.canStartWrongReview;
+    elements.incorrectReviewButton.title = options.canStartWrongReview
+      ? 'Practice only the questions you answered incorrectly.'
+      : 'Answer some questions incorrectly in Practice mode to start a wrong-answer session.';
   }
 
   function answerStatus(question, answer, mode, examSubmitted) {
@@ -73,6 +82,21 @@
     });
   }
 
+  function renderReviewSession(state, reviewStats) {
+    const active = Boolean(state.reviewSession?.active);
+    setHidden(elements.reviewSessionCard, !active);
+    if (!active) return;
+
+    const total = state.reviewSession.questionIds.length;
+    const complete = total > 0 && reviewStats.answered === total;
+    elements.reviewSessionTitle.textContent = complete
+      ? 'Review complete'
+      : `${total} previous wrong ${total === 1 ? 'question' : 'questions'}`;
+    elements.reviewSessionSummary.textContent = complete
+      ? 'You have answered every question in this wrong-answer session. Your original wrong-answer history is still preserved.'
+      : `${reviewStats.answered} of ${total} answered in this session. Your original wrong-answer history is preserved.`;
+  }
+
   function optionClass(question, answer, optionKey, state) {
     if (!answer?.selected) return '';
     const shouldReveal = state.mode === 'practice' || state.examSubmitted;
@@ -100,11 +124,11 @@
   function renderQuestion(question, position, total, state) {
     setHidden(elements.loadingCard, true);
     setHidden(elements.questionCard, false);
-    setHidden(elements.examResults, state.mode !== 'exam');
+    setHidden(elements.examResults, state.mode !== 'exam' || Boolean(state.reviewSession?.active));
 
     elements.questionPosition.textContent = `Question ${position + 1} of ${total} · #${question.id}`;
     elements.questionTitle.textContent = question.question;
-    elements.modeBadge.textContent = state.mode === 'exam' ? 'Exam' : 'Practice';
+    elements.modeBadge.textContent = state.reviewSession?.active ? 'Wrong Practice' : state.mode === 'exam' ? 'Exam' : 'Practice';
     elements.explanationText.textContent = question.explanation || 'No explanation available yet.';
     elements.prevButton.disabled = position === 0;
     elements.nextButton.disabled = position === total - 1;
@@ -174,6 +198,7 @@
     elements,
     renderStats,
     renderPalette,
+    renderReviewSession,
     renderQuestion,
     renderFilterCount,
     renderResults,

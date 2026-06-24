@@ -152,11 +152,27 @@ button:disabled {
   margin-top: 14px;
 }
 
-.stat-grid div {
+.stat-grid div,
+.stat-card {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-strong);
+  color: var(--text);
+  text-align: left;
+}
+
+.stat-card {
+  width: 100%;
+}
+
+.stat-card:not(:disabled) {
+  border-color: var(--incorrect);
+  background: var(--incorrect-bg);
+}
+
+.stat-card:not(:disabled):hover {
+  box-shadow: inset 0 0 0 2px rgba(180, 35, 24, 0.2);
 }
 
 .stat-grid .wide {
@@ -429,6 +445,24 @@ button:disabled {
   box-shadow: 0 8px 22px rgba(33, 46, 74, 0.08);
 }
 
+.review-session-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: #f1c27d;
+  background: #fff9ec;
+  box-shadow: 0 8px 22px rgba(33, 46, 74, 0.08);
+}
+
+.review-session-card h2 {
+  margin: 0 0 4px;
+}
+
+.review-session-card p {
+  margin: 0;
+}
+
 .score-line {
   display: flex;
   align-items: baseline;
@@ -509,7 +543,8 @@ button:disabled {
 
   .topbar,
   .question-header,
-  .nav-row {
+  .nav-row,
+  .review-session-card {
     align-items: stretch;
     flex-direction: column;
   }

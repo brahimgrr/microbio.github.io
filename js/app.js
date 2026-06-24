@@ -1,5 +1,5 @@
 (function appModule(root) {
-  const { ExamStorage, ExamStats, ExamUI } = root;
+  const { ExamStorage, ExamStats, ExamSession, ExamUI } = root;
   let questions = [];
   let state = ExamStorage.loadState();
 
@@ -18,11 +18,23 @@
   }
 
   function filteredQuestions() {
-    return questions.filter((question) => questionMatches(question, state.search));
+    const sessionIds = new Set(ExamSession.getSessionQuestionIds(state, questions));
+    return questions.filter((question) => sessionIds.has(question.id) && questionMatches(question, state.search));
+  }
+
+  function sessionQuestions() {
+    const sessionIds = new Set(ExamSession.getSessionQuestionIds(state, questions));
+    return questions.filter((question) => sessionIds.has(question.id));
   }
 
   function currentQuestion(list = filteredQuestions()) {
-    return list.find((question) => question.id === state.currentQuestionId) || list[0] || null;
+    return list.find((question) => question.id === activeCurrentQuestionId()) || list[0] || null;
+  }
+
+  function activeCurrentQuestionId() {
+    return ExamSession.isReviewSessionActive(state)
+      ? state.reviewSession.currentQuestionId
+      : state.currentQuestionId;
   }
 
   function gradeAnswer(question, selected) {
@@ -46,6 +58,7 @@
   }
 
   function displayAnswersForStats() {
+    if (ExamSession.isReviewSessionActive(state)) return state.reviewSession.answers;
     if (state.mode !== 'exam' || state.examSubmitted) return state.answers;
     return Object.fromEntries(
       Object.entries(state.answers).map(([id, answer]) => [
@@ -60,16 +73,28 @@
 
   function saveAndRender() {
     const list = filteredQuestions();
-    if (list.length > 0 && !list.some((question) => question.id === state.currentQuestionId)) {
-      state.currentQuestionId = list[0].id;
+    if (list.length > 0 && !list.some((question) => question.id === activeCurrentQuestionId())) {
+      state = ExamSession.updateSessionCurrentQuestion(state, list[0].id);
     }
 
     const question = currentQuestion(list);
-    const stats = ExamStats.calculateStats(questions, displayAnswersForStats());
+    const activeQuestions = ExamSession.isReviewSessionActive(state) ? sessionQuestions() : questions;
+    const stats = ExamStats.calculateStats(activeQuestions, displayAnswersForStats());
+    const normalStats = ExamStats.calculateStats(questions, state.answers);
+    const canStartWrongReview =
+      state.mode === 'practice' &&
+      !ExamSession.isReviewSessionActive(state) &&
+      normalStats.incorrect > 0;
+    const uiState = {
+      ...state,
+      answers: ExamSession.getSessionAnswers(state),
+      currentQuestionId: activeCurrentQuestionId(),
+    };
 
-    ExamUI.renderStats(stats);
-    ExamUI.renderFilterCount(list.length, questions.length, state.search);
-    ExamUI.renderPalette(questions, list, state);
+    ExamUI.renderStats(stats, { canStartWrongReview });
+    ExamUI.renderFilterCount(list.length, activeQuestions.length, state.search);
+    ExamUI.renderPalette(activeQuestions, list, uiState);
+    ExamUI.renderReviewSession(state, stats);
     ExamUI.renderResults(questions, state);
     ExamUI.elements.searchInput.value = state.search;
 
@@ -79,7 +104,7 @@
       ExamUI.elements.loadingCard.innerHTML = '<p class="muted">No matching questions.</p>';
     } else {
       const position = list.findIndex((item) => item.id === question.id);
-      ExamUI.renderQuestion(question, position, list.length, state);
+      ExamUI.renderQuestion(question, position, list.length, uiState);
     }
 
     ExamStorage.saveState(state);
@@ -89,20 +114,20 @@
     const question = currentQuestion();
     if (!question) return;
     const shouldGrade = state.mode === 'practice' || state.examSubmitted;
-    state.answers[question.id] = {
+    state = ExamSession.recordSessionAnswer(state, question.id, {
       selected: optionKey,
       isCorrect: shouldGrade ? gradeAnswer(question, optionKey) : null,
       answeredAt: new Date().toISOString(),
-    };
+    });
     saveAndRender();
   }
 
   function move(delta) {
     const list = filteredQuestions();
-    const index = list.findIndex((question) => question.id === state.currentQuestionId);
+    const index = list.findIndex((question) => question.id === activeCurrentQuestionId());
     const next = list[index + delta];
     if (next) {
-      state.currentQuestionId = next.id;
+      state = ExamSession.updateSessionCurrentQuestion(state, next.id);
       saveAndRender();
     }
   }
@@ -110,8 +135,27 @@
   function jumpToQuestion(id, clearSearch = false) {
     const question = questions.find((item) => item.id === id);
     if (!question) return;
-    state.currentQuestionId = question.id;
+    if (ExamSession.isReviewSessionActive(state) && !state.reviewSession.questionIds.includes(question.id)) return;
+    state = ExamSession.updateSessionCurrentQuestion(state, question.id);
     if (clearSearch) state.search = '';
+    saveAndRender();
+  }
+
+  function startWrongAnswerReview() {
+    if (state.mode !== 'practice' || ExamSession.isReviewSessionActive(state)) return;
+    const reviewSession = ExamSession.createWrongAnswerSession(questions, state.answers);
+    if (!reviewSession.active) return;
+    state = {
+      ...state,
+      reviewSession,
+      search: '',
+    };
+    saveAndRender();
+  }
+
+  function exitWrongAnswerReview() {
+    if (!ExamSession.isReviewSessionActive(state)) return;
+    state = ExamSession.endReviewSession(state);
     saveAndRender();
   }
 
@@ -124,6 +168,7 @@
   function switchMode(mode) {
     state.mode = mode;
     state.examSubmitted = false;
+    state.reviewSession = null;
     if (mode === 'practice') {
       gradeExistingAnswers();
     } else {
@@ -167,6 +212,8 @@
     ExamUI.elements.nextButton.addEventListener('click', () => move(1));
     ExamUI.elements.submitButton.addEventListener('click', submitExam);
     ExamUI.elements.resetButton.addEventListener('click', resetProgress);
+    ExamUI.elements.incorrectReviewButton.addEventListener('click', startWrongAnswerReview);
+    ExamUI.elements.exitReviewButton.addEventListener('click', exitWrongAnswerReview);
 
     ExamUI.elements.searchInput.addEventListener('input', (event) => {
       state.search = event.target.value;

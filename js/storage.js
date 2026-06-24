@@ -7,6 +7,7 @@
       mode: 'practice',
       answers: {},
       examSubmitted: false,
+      reviewSession: null,
       search: '',
     };
   }

@@ -33,7 +33,9 @@
               <div><span id="stat-total">0</span><small>Total</small></div>
               <div><span id="stat-answered">0</span><small>Answered</small></div>
               <div><span id="stat-correct">0</span><small>Correct</small></div>
-              <div><span id="stat-incorrect">0</span><small>Incorrect</small></div>
+              <button id="incorrect-review-button" type="button" class="stat-card" disabled>
+                <span id="stat-incorrect">0</span><small>Incorrect</small>
+              </button>
               <div class="wide"><span id="stat-accuracy">0%</span><small>Accuracy</small></div>
             </div>
           </section>
@@ -67,6 +69,15 @@
           <div id="loading-card" class="question-card">
             <p class="muted">Loading question bank...</p>
           </div>
+
+          <section id="review-session-card" class="panel review-session-card hidden">
+            <div>
+              <p class="eyebrow">Wrong Answers Practice</p>
+              <h2 id="review-session-title">Review session</h2>
+              <p id="review-session-summary" class="muted"></p>
+            </div>
+            <button id="exit-review-button" type="button" class="secondary-button">Back to All Questions</button>
+          </section>
 
           <article id="question-card" class="question-card hidden" aria-live="polite">
             <div class="question-header">
@@ -106,6 +117,7 @@
     </div>
 
     <script src="js/stats.js"></script>
+    <script src="js/session.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/app.js"></script>

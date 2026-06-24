@@ -4,6 +4,10 @@ A fully client-side multiple-choice exam simulator generated from the PDF questi
 
 The app uses only HTML, CSS, and vanilla JavaScript. It can be deployed directly to GitHub Pages because all questions are loaded from the static file `data/questions.json`.
 
+## Practice Flow
+
+Practice mode gives immediate feedback after each answer. When the Incorrect statistic is non-zero, click the Incorrect card to start a temporary wrong-answer practice session containing only the questions that were wrong at that moment. Answers inside that review session are stored separately, so the original wrong-answer history remains unchanged when returning to all questions.
+
 ## Project Structure
 
 ```text
