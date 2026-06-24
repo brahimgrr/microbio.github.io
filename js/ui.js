@@ -130,7 +130,7 @@
     elements.questionPosition.textContent = `Question ${position + 1} of ${total} · #${question.id}`;
     elements.questionTitle.textContent = question.question;
     elements.modeBadge.textContent = state.reviewSession?.active ? 'Wrong Practice' : state.mode === 'exam' ? 'Exam' : 'Practice';
-    elements.soundToggle.checked = state.soundEnabled !== false;
+    elements.soundToggle.checked = state.soundEnabled === true;
     elements.explanationText.textContent = question.explanation || 'No explanation available yet.';
     elements.prevButton.disabled = position === 0;
     elements.nextButton.disabled = position === total - 1;

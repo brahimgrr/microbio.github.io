@@ -8,7 +8,7 @@
   const WRONG_SOUND_SRC = 'source/fahhh_KcgAXfs.mp3';
 
   function normalizeSoundEnabled(state) {
-    return state.soundEnabled !== false;
+    return state.soundEnabled === true;
   }
 
   function shouldPlayWrongSound(state, isCorrect) {

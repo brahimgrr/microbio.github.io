@@ -13,8 +13,8 @@ test('shouldPlayWrongSound only plays for incorrect answers when sounds are enab
   assert.equal(shouldPlayWrongSound({ soundEnabled: false }, false), false);
 });
 
-test('normalizeSoundEnabled defaults to enabled unless explicitly false', () => {
-  assert.equal(normalizeSoundEnabled({}), true);
+test('normalizeSoundEnabled defaults to disabled unless explicitly true', () => {
+  assert.equal(normalizeSoundEnabled({}), false);
   assert.equal(normalizeSoundEnabled({ soundEnabled: true }), true);
   assert.equal(normalizeSoundEnabled({ soundEnabled: false }), false);
 });
