@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MCQ Exam Simulator</title>
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Microbiology MCQ Bank</p>
+          <h1>MCQ Exam Simulator</h1>
+        </div>
+        <div class="mode-switch" role="radiogroup" aria-label="Exam mode">
+          <label>
+            <input type="radio" name="mode" value="practice" checked>
+            <span>Practice</span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="exam">
+            <span>Exam</span>
+          </label>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="sidebar" aria-label="Exam controls">
+          <section class="panel stats-panel">
+            <h2>Statistics</h2>
+            <div class="stat-grid">
+              <div><span id="stat-total">0</span><small>Total</small></div>
+              <div><span id="stat-answered">0</span><small>Answered</small></div>
+              <div><span id="stat-correct">0</span><small>Correct</small></div>
+              <div><span id="stat-incorrect">0</span><small>Incorrect</small></div>
+              <div class="wide"><span id="stat-accuracy">0%</span><small>Accuracy</small></div>
+            </div>
+          </section>
+
+          <section class="panel controls-panel">
+            <h2>Find</h2>
+            <label class="field">
+              <span>Search text</span>
+              <input id="search-input" type="search" placeholder="Keyword or phrase">
+            </label>
+            <form id="jump-form" class="jump-form">
+              <label class="field">
+                <span>Go to question</span>
+                <input id="jump-input" type="number" min="1" inputmode="numeric" placeholder="Number">
+              </label>
+              <button type="submit" class="secondary-button">Go</button>
+            </form>
+            <p id="filter-count" class="muted">Loading questions...</p>
+          </section>
+
+          <section class="panel palette-panel">
+            <div class="panel-heading">
+              <h2>Questions</h2>
+              <button id="reset-button" type="button" class="text-button">Reset</button>
+            </div>
+            <div id="palette" class="palette" aria-label="Question palette"></div>
+          </section>
+        </aside>
+
+        <section class="question-area">
+          <div id="loading-card" class="question-card">
+            <p class="muted">Loading question bank...</p>
+          </div>
+
+          <article id="question-card" class="question-card hidden" aria-live="polite">
+            <div class="question-header">
+              <div>
+                <p id="question-position" class="eyebrow">Question 0 of 0</p>
+                <h2 id="question-title"></h2>
+              </div>
+              <span id="mode-badge" class="badge">Practice</span>
+            </div>
+
+            <div id="options" class="options"></div>
+
+            <div id="feedback" class="feedback hidden"></div>
+
+            <section class="explanation">
+              <h3>Explanation:</h3>
+              <p id="explanation-text">No explanation available yet.</p>
+            </section>
+
+            <div class="nav-row">
+              <button id="prev-button" type="button" class="secondary-button">Previous Question</button>
+              <button id="next-button" type="button" class="primary-button">Next Question</button>
+            </div>
+          </article>
+
+          <section id="exam-results" class="panel results-panel hidden" aria-live="polite">
+            <div class="panel-heading">
+              <h2>Exam Results</h2>
+              <button id="submit-button" type="button" class="primary-button">Submit Exam</button>
+            </div>
+            <div id="results-content" class="results-content">
+              <p class="muted">Submit the exam to reveal correction and missed questions.</p>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="js/stats.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
