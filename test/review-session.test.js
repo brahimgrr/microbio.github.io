@@ -24,7 +24,7 @@ test('createWrongAnswerSession captures only previously incorrect questions', ()
   assert.deepEqual(session.answers, {});
 });
 
-test('recordSessionAnswer stores review answers separately from original answers', () => {
+test('recordSessionAnswer promotes a correct review answer into main practice answers', () => {
   const state = {
     answers: {
       2: { selected: 'B', isCorrect: false },
@@ -40,10 +40,36 @@ test('recordSessionAnswer stores review answers separately from original answers
     answeredAt: '2026-06-24T13:00:00.000Z',
   });
 
-  assert.equal(nextState.answers[2].selected, 'B');
-  assert.equal(nextState.answers[2].isCorrect, false);
+  assert.equal(nextState.answers[2].selected, 'A');
+  assert.equal(nextState.answers[2].isCorrect, true);
   assert.equal(nextState.reviewSession.answers[2].selected, 'A');
   assert.equal(nextState.reviewSession.answers[2].isCorrect, true);
+  assert.deepEqual(nextState.reviewSession.questionIds, []);
+  assert.equal(nextState.reviewSession.active, false);
+});
+
+test('recordSessionAnswer keeps the main answer incorrect after an incorrect review answer', () => {
+  const state = {
+    answers: {
+      2: { selected: 'B', isCorrect: false },
+    },
+    reviewSession: createWrongAnswerSession([{ id: 2 }], {
+      2: { selected: 'B', isCorrect: false },
+    }),
+  };
+
+  const nextState = recordSessionAnswer(state, 2, {
+    selected: 'C',
+    isCorrect: false,
+    answeredAt: '2026-06-24T13:00:00.000Z',
+  });
+
+  assert.equal(nextState.answers[2].selected, 'B');
+  assert.equal(nextState.answers[2].isCorrect, false);
+  assert.equal(nextState.reviewSession.answers[2].selected, 'C');
+  assert.equal(nextState.reviewSession.answers[2].isCorrect, false);
+  assert.deepEqual(nextState.reviewSession.questionIds, [2]);
+  assert.equal(nextState.reviewSession.active, true);
 });
 
 test('getSessionAnswers returns review answers only while review session is active', () => {

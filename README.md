@@ -6,7 +6,7 @@ The app uses only HTML, CSS, and vanilla JavaScript. It can be deployed directly
 
 ## Practice Flow
 
-Practice mode gives immediate feedback after each answer. When the Incorrect statistic is non-zero, click the Incorrect card to start a temporary wrong-answer practice session containing only the questions that were wrong at that moment. Answers inside that review session are stored separately, so the original wrong-answer history remains unchanged when returning to all questions.
+Practice mode gives immediate feedback after each answer. When the Incorrect statistic is non-zero, click the Incorrect card to start a wrong-answer practice session containing only the questions that were wrong at that moment. A correct answer in this session removes that question from the main incorrect list; another incorrect answer keeps it in the list.
 
 ## Project Structure
 

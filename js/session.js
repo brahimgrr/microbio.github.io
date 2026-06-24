@@ -44,10 +44,27 @@
       };
     }
 
+    const mainAnswers = answer.isCorrect === true
+      ? {
+          ...state.answers,
+          [questionId]: answer,
+        }
+      : state.answers;
+    const questionIds = answer.isCorrect === true
+      ? state.reviewSession.questionIds.filter((id) => id !== questionId)
+      : state.reviewSession.questionIds;
+    const currentQuestionId = questionIds.includes(state.reviewSession.currentQuestionId)
+      ? state.reviewSession.currentQuestionId
+      : questionIds[0] || null;
+
     return {
       ...state,
+      answers: mainAnswers,
       reviewSession: {
         ...state.reviewSession,
+        active: questionIds.length > 0,
+        questionIds,
+        currentQuestionId,
         answers: {
           ...state.reviewSession.answers,
           [questionId]: answer,
