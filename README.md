@@ -8,6 +8,8 @@ The app uses only HTML, CSS, and vanilla JavaScript. It can be deployed directly
 
 Practice mode gives immediate feedback after each answer. When the Incorrect statistic is non-zero, click the Incorrect card to start a wrong-answer practice session containing only the questions that were wrong at that moment. A correct answer in this session removes that question from the main incorrect list; another incorrect answer keeps it in the list.
 
+Wrong answers play the `source/fahhh_KcgAXfs.mp3` sound when sounds are enabled. Use the Sound switch in the top bar to turn this feedback off; the setting is saved in the browser.
+
 ## Project Structure
 
 ```text

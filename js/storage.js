@@ -8,6 +8,7 @@
       answers: {},
       examSubmitted: false,
       reviewSession: null,
+      soundEnabled: true,
       search: '',
     };
   }

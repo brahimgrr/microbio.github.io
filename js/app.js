@@ -1,7 +1,8 @@
 (function appModule(root) {
-  const { ExamStorage, ExamStats, ExamSession, ExamUI } = root;
+  const { ExamSound, ExamStorage, ExamStats, ExamSession, ExamUI } = root;
   let questions = [];
   let state = ExamStorage.loadState();
+  const wrongAnswerAudio = ExamSound.createWrongAnswerAudio();
 
   function normalize(value) {
     return String(value || '').toLowerCase();
@@ -114,11 +115,13 @@
     const question = currentQuestion();
     if (!question) return;
     const shouldGrade = state.mode === 'practice' || state.examSubmitted;
+    const isCorrect = shouldGrade ? gradeAnswer(question, optionKey) : null;
     state = ExamSession.recordSessionAnswer(state, question.id, {
       selected: optionKey,
-      isCorrect: shouldGrade ? gradeAnswer(question, optionKey) : null,
+      isCorrect,
       answeredAt: new Date().toISOString(),
     });
+    ExamSound.playWrongSound(state, isCorrect, wrongAnswerAudio);
     saveAndRender();
   }
 
@@ -229,6 +232,11 @@
 
     ExamUI.elements.modeInputs.forEach((input) => {
       input.addEventListener('change', (event) => switchMode(event.target.value));
+    });
+
+    ExamUI.elements.soundToggle.addEventListener('change', (event) => {
+      state.soundEnabled = event.target.checked;
+      saveAndRender();
     });
 
     document.addEventListener('keydown', (event) => {

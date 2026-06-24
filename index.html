@@ -13,15 +13,21 @@
           <p class="eyebrow">Microbiology MCQ Bank</p>
           <h1>MCQ Exam Simulator</h1>
         </div>
-        <div class="mode-switch" role="radiogroup" aria-label="Exam mode">
-          <label>
-            <input type="radio" name="mode" value="practice" checked>
-            <span>Practice</span>
+        <div class="topbar-controls">
+          <label class="sound-switch">
+            <input id="sound-toggle" type="checkbox" checked>
+            <span>Sound</span>
           </label>
-          <label>
-            <input type="radio" name="mode" value="exam">
-            <span>Exam</span>
-          </label>
+          <div class="mode-switch" role="radiogroup" aria-label="Exam mode">
+            <label>
+              <input type="radio" name="mode" value="practice" checked>
+              <span>Practice</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="exam">
+              <span>Exam</span>
+            </label>
+          </div>
         </div>
       </header>
 
@@ -118,6 +124,7 @@
 
     <script src="js/stats.js"></script>
     <script src="js/session.js"></script>
+    <script src="js/sound.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/app.js"></script>

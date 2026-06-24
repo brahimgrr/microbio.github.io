@@ -28,6 +28,7 @@
     examResults: byId('exam-results'),
     resultsContent: byId('results-content'),
     modeBadge: byId('mode-badge'),
+    soundToggle: byId('sound-toggle'),
     modeInputs: [...document.querySelectorAll('input[name="mode"]')],
     stats: {
       total: byId('stat-total'),
@@ -129,6 +130,7 @@
     elements.questionPosition.textContent = `Question ${position + 1} of ${total} · #${question.id}`;
     elements.questionTitle.textContent = question.question;
     elements.modeBadge.textContent = state.reviewSession?.active ? 'Wrong Practice' : state.mode === 'exam' ? 'Exam' : 'Practice';
+    elements.soundToggle.checked = state.soundEnabled !== false;
     elements.explanationText.textContent = question.explanation || 'No explanation available yet.';
     elements.prevButton.disabled = position === 0;
     elements.nextButton.disabled = position === total - 1;

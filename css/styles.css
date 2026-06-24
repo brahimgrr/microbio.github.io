@@ -65,6 +65,32 @@ button:disabled {
   line-height: 1.05;
 }
 
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sound-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(33, 46, 74, 0.08);
+  color: var(--muted);
+  font-weight: 850;
+}
+
+.sound-switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
 .eyebrow {
   margin: 0 0 6px;
   color: var(--accent);
@@ -542,6 +568,7 @@ button:disabled {
   }
 
   .topbar,
+  .topbar-controls,
   .question-header,
   .nav-row,
   .review-session-card {
@@ -552,6 +579,11 @@ button:disabled {
   .mode-switch {
     width: 100%;
     min-width: 0;
+  }
+
+  .sound-switch {
+    justify-content: center;
+    width: 100%;
   }
 
   .sidebar {
